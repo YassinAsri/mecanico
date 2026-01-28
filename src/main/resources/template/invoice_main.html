@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
-    
+
     <style>
       /* Set the background color for the entire body to a softer gray */
       body {
@@ -28,10 +28,11 @@
         border-collapse: collapse; /* Collapse the borders between cells */
       }
 
-      /* Apply the bottom border only to the first and second row's cells */
-      table tr:first-child td, table tr:nth-child(2) td {
-        border-bottom: 1px solid black; /* Gray bottom border for the first and second row's cells */
-      }
+      /* Borders ONLY for header table */
+        .header-table tr:first-child td,
+        .header-table tr:nth-child(2) td {
+          border-bottom: 1px solid black;
+        }
 
       table td {
         padding: 15px; /* Optional: add padding inside the table cells */
@@ -68,14 +69,25 @@
 
       /* Remove the inner borders from the table cells */
       .invoice-table td {
-        border: none; /* No inner borders */
+        border: none;
+        font-size: 12px;
+        padding: 8px 10px;
+      }
+
+      .invoice-table thead td {
+          font-size: 14px;
+          padding: 8px 10px;
+      }
+
+      .aarbeidsloon-row td {
+          padding: 8px 10px;
       }
 
       /* Style for the Aarbeidsloon row to match the <thead> cells */
       .aarbeidsloon-row td {
         background-color: #f8f9fa;
         font-weight: bold; /* Make the text bold */
-        font-size: 16px; /* Match the font size */
+        font-size: 12px; /* Match the font size */
         border-top: 1px solid black; /* Add a top border for the Aarbeidsloon rows */
         border-bottom: 1px solid black; /* Add a bottom border for the Aarbeidsloon rows */
       }
@@ -98,32 +110,35 @@
       }
 
     </style>
-    
-    
+
+
   </head>
   <body>
     <center>
       <br>
       <!-- Applying the CSS class to the div -->
       <div  id = "data" class="invoice-container">
-        <table>
+        <table class="header-table>
           <tr>
             <td align="left"><b class="invoice-header">S&A Car Control</b></td>
-            <td align="right"><b class="invoice-header">Factuur</b></td> <!-- "Invoice" will have a larger font size -->
+            <td align="right"><b class="invoice-header">Factuur</b></td>
           </tr>
           <tr>
             <td align="left"><b>Datum</b>: $DATE</td>
             <td align="right"><b>Factuurnr:</b> $INV_NR</td>
           </tr>
           <tr>
-            <td align="left" valign = top><b>KLANT:</b><br> $CLIENT_NAME <br> $CLIENT_ADDRESS <br> $CLIENT_PC</td>
+            <td align="left" valign = top><b>Klant:</b><br> $CLIENT_NAME <br> $CLIENT_ADDRESS <br> $CLIENT_PC<br>
+                Tel nr: $CLIENT_NR<br>Email: $CLIENT_EMAIL <br>Type/Model: $TYPE<br> Kenteken: $PLATE_NR <br>KM Stand: $KM<br>
+            </td>
             <td align="right" valign= top>
                 <b>S&A Car Control </b><br> Den Brielstraat 25 <br> 1055 RV Amsterdam <br>
-                KvK: 34195597<br>BTW-nr: NL8172.95.033.B01<br>IBAN: NL 67 INGB 0002664374<br>Tel nr: 020 486 56 25<br>Mobiel nr: 06 145 553 28</td>
+                KvK: 34195597<br>BTW-nr: NL8172.95.033.B01<br>IBAN: NL 67 INGB 0002664374<br>Tel nr: 020 486 56 25<br>Mobiel nr: 06 145 553 28
+            </td>
           </tr>
         </table>
 
-        <br>
+        <br><br>
         <table class="invoice-table">
           <thead>
             <tr>
@@ -149,7 +164,7 @@
               <td align="right">% $BTW_PERC</td>
             </tr>
             <tr class="aarbeidsloon-row">
-              <td colspan="4" align="right"><b>BTW Bedrag</b></td>
+              <td colspan="4" align="right"><b>BTW bedrag</b></td>
               <td align="right">€ $BTW_AMOUNT</td>
             </tr>
             <tr class="aarbeidsloon-row">
@@ -159,8 +174,8 @@
           </tbody>
         </table>
         <footer>
-    <div> 
-        <a href="javascript:void(0);" onclick="window.print()">Print & Download</a> 
+    <div>
+        <a href="javascript:void(0);" onclick="window.print()">Print & Download</a>
     </div>
 </footer>
       </div>

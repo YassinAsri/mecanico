@@ -3,3 +3,51 @@
 @import url('./views/gridwith-filters-view.css');
 @import url('./views/master-detail-view.css');
 @import url('./views/expenses-view.css');
+
+
+/* Make the grid look like a modern data table */
+.modern-grid::part(header-cell) {
+    background-color: #f7f9fc;
+    font-weight: 600;
+    font-size: 14px;
+    color: #2c3e50;
+    border-bottom: 2px solid #e0e6ed;
+}
+
+.modern-grid::part(row) {
+    font-size: 14px;
+    color: #34495e;
+}
+
+.modern-grid::part(cell) {
+    border-bottom: 1px solid #f0f0f0;
+    padding: 0.75rem;
+}
+
+/* Alternate row colors */
+.modern-grid::part(even-row) {
+    background-color: #ffffff;
+}
+
+.modern-grid::part(odd-row) {
+    background-color: #fafafa;
+}
+
+/* Hover effect */
+.modern-grid::part(row):hover {
+    background-color: #eaf4ff;
+    transition: background-color 0.2s ease-in-out;
+}
+
+/* Selected row */
+.modern-grid::part(selected-row) {
+    background-color: #cce5ff !important;
+    color: #1a3d7c;
+}
+
+/* Grid container look */
+.modern-grid {
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    overflow: hidden;
+}

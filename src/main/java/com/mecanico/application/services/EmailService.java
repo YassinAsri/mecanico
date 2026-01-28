@@ -51,7 +51,7 @@ public class EmailService {
         try {
             String emailSubject = content.equals("INVOICE") ? subject : subjectKas;
             String text = content.equals("INVOICE") ? invoiceContent : kasContent;
-            String fileName = invoiceContent.equals("INVOICE") ? "Factuur" : "Kasboek";
+            String fileName = content.equals("INVOICE") ? "Factuur" : "Kasboek";
             Properties properties = System.getProperties();
             properties.put("mail.smtp.auth", "true");
             properties.put("mail.smtp.starttls.enable", "true");

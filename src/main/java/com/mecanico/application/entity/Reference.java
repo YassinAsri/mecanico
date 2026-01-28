@@ -23,7 +23,7 @@ public class Reference {
     private Long id;
     private String reference;
     private String name;
-    private int number;
+    private Integer number;
     private double price;
     private double subtotal;
     @ManyToOne

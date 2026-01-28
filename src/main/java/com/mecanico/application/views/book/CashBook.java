@@ -310,7 +310,7 @@ public class CashBook extends VerticalLayout {
             return;
         }
 
-        emailService.sendEmail("urmail@yahoo.com", "Kasboek Overzicht", htmlContent);
+        emailService.sendEmail("info@control4uadministraties.nl", "Kasboek Overzicht", htmlContent);
         Notification.show("Email is verzonden.", 3000, Notification.Position.MIDDLE);
     } catch (Exception e) {
         Notification.show("Fout. Email is niet verzonden: " + e.getMessage(), 3000, Notification.Position.MIDDLE);
