@@ -2,6 +2,9 @@ package com.mecanico.application.views.invoice;
 
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.textfield.TextField;
+
+import java.text.NumberFormat;
+import java.text.ParseException;
 import java.util.List;
 import java.util.Locale;
 
@@ -129,6 +132,7 @@ public class GridRow {
             subTotField.setValue("");
         }
     }
+
 
     // Getters for the fields
     public TextField getIdField() { return idField; }

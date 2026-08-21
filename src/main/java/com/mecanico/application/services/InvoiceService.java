@@ -4,11 +4,14 @@
  */
 package com.mecanico.application.services;
 
-import com.mecanico.application.data.SamplePerson;
+
+import com.mecanico.application.entity.Client;
 import com.mecanico.application.entity.Invoice;
 import com.mecanico.application.repository.InvoiceRepository;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
+
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,6 +46,10 @@ public class InvoiceService {
 
     public List<Invoice> search(LocalDate startDate, LocalDate endDate) {        
         return invoiceRepository.getList(startDate.atStartOfDay(), endDate.atStartOfDay());
+    }
+
+    public Optional<Invoice> findLatestInvoiceForClient(Client client) {
+        return invoiceRepository.findTopByClientOrderByDateDesc(client);
     }
     
 }

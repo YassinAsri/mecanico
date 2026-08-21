@@ -12,8 +12,9 @@ public class InvoiceGrid extends VerticalLayout {
     private static final int NR_OF_FIELDS = 15;
     private final List<String> distinctReferences;
     private final List<GridRow> gridRows = new ArrayList<>();
+    private final Runnable priceUpdateListener;
 
-    public InvoiceGrid(List<String> distinctReferences) {
+    public InvoiceGrid(List<String> distinctReferences, Runnable priceUpdateListener) {
         this.distinctReferences = distinctReferences;
         setSpacing(false);
         setHeight("400px");
@@ -22,7 +23,7 @@ public class InvoiceGrid extends VerticalLayout {
                 .set("border-radius", "5px")
                 .set("padding", "10px")
                 .set("overflow-y", "auto");
-
+        this.priceUpdateListener = priceUpdateListener;
         buildGrid();
     }
 
@@ -61,7 +62,9 @@ public class InvoiceGrid extends VerticalLayout {
     }
 
     private void firePriceUpdateEvent() {
-        // This will be handled by the parent component
+        if (priceUpdateListener != null) {
+            priceUpdateListener.run();
+        }
     }
 
     /**
@@ -85,7 +88,7 @@ public class InvoiceGrid extends VerticalLayout {
 
                 String numberValue = row.getNumberField().getValue();
                 if (numberValue != null && !numberValue.isEmpty()) {
-                    ref.setNumber(Integer.parseInt(numberValue));
+                    ref.setNumber(Double.parseDouble(numberValue));
                 }
 
                 String priceValue = row.getPriceField().getValue();
@@ -116,7 +119,7 @@ public class InvoiceGrid extends VerticalLayout {
             row.getIdField().setValue(ref.getId() != null ? ref.getId().toString() : "");
             row.getNameField().setValue(ref.getReference());
             row.getDescField().setValue(ref.getName());
-            row.getNumberField().setValue(ref.getNumber() != null ? ref.getNumber().toString() : "");
+            row.getNumberField().setValue(String.valueOf(ref.getNumber()));
             row.getPriceField().setValue(String.valueOf(ref.getPrice()));
             row.getSubTotField().setValue(String.valueOf(ref.getSubtotal()));
 

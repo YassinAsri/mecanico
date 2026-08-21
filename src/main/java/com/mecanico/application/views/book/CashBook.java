@@ -120,7 +120,7 @@ public class CashBook extends VerticalLayout {
                 <tr>
                     <td></td>
                     <td colspan='6' align='center'><b>UITGAVEN</b></td>
-                    <td colspan='6' align='center'><b>INKOMSTEN</b></td>
+                    <td colspan='7' align='center'><b>INKOMSTEN</b></td>
                 </tr>
                 <tr>
                     <td>Datum</td>
@@ -136,6 +136,7 @@ public class CashBook extends VerticalLayout {
                     <td><b>BTW%</b></td>
                     <td><b>Prijs Ex BTW</b></td>
                     <td><b>BTW Bedrag</b></td>
+                    <td><b>Betaling</b></td>
                 </tr>
         """;
     }
@@ -156,6 +157,7 @@ public class CashBook extends VerticalLayout {
                 <td align='right'>%s</td>
                 <td align='right'>%s</td>
                 <td align='right'>%s</td>
+                <td align='right'>%s</td>
             </tr>
         """,
                 book.getDate(),
@@ -170,7 +172,8 @@ public class CashBook extends VerticalLayout {
                 format(book.getInvPriceIncBtw()),
                 format(book.getInvBtwPercentage()),
                 format(book.getInvPriceExBtw()),
-                format(book.getInvBtwValue())
+                format(book.getInvBtwValue()),
+                book.getPaymentType()
         );
     }
 
@@ -191,6 +194,7 @@ public class CashBook extends VerticalLayout {
                 <td align='right'><b>%s</b></td><td></td>
                 <td align='right'><b>%s</b></td>
                 <td align='right'><b>%s</b></td>
+                <td></td>
             </tr>
             </table>
         """,
@@ -292,6 +296,7 @@ public class CashBook extends VerticalLayout {
                     book.setInvBtwPercentage(inv.getBtwPercentage());
                     book.setInvPriceExBtw(inv.getPriceExBtw());
                     book.setInvBtwValue(inv.getBtwPrice());
+                    book.setPaymentType(inv.getPaymentType() == null ? "" : inv.getPaymentType());
                 }
 
                 result.add(book);

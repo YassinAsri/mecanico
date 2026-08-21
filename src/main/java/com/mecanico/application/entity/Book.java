@@ -24,5 +24,6 @@ public class Book {
     private double invBtwPercentage;
     private double invPriceExBtw;
     private double invBtwValue;
+    private String paymentType;
     
 }

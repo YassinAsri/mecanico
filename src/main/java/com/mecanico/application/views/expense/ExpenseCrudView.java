@@ -1,5 +1,6 @@
 package com.mecanico.application.views.expense;
 
+import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
@@ -45,10 +46,10 @@ public class ExpenseCrudView extends VerticalLayout {
     private final DatePicker dateField = new DatePicker("Datum");
     private final TextField bonField = new TextField("Bon Nr");
     private final TextField descField = new TextField("Omschrijving");
-    private final TextField priceField = new TextField("Price inc BTW");
-    private final TextField btwField = new TextField("BTW %");
-    private final TextField btwPriceField = new TextField("Price exc BTW");
-    private final TextField btwPr = new TextField("BTW bedrag");
+    private final NumberField priceField = new NumberField("Price inc BTW");
+    private final NumberField btwField = new NumberField("BTW %");
+    private final NumberField btwPriceField = new NumberField("Price exc BTW");
+    private final NumberField btwPr = new NumberField ("BTW bedrag");
     // Hidden ID field
     private final TextField idField = new TextField("ID");
     private final Button saveButton = new Button("Opslaan");
@@ -162,12 +163,17 @@ public class ExpenseCrudView extends VerticalLayout {
     public void init() {
         try {
             double vatPercentage = Double.parseDouble(defaultVatPercentage);
-            btwField.setValue(formatNumber(vatPercentage));
+            btwField.setValue(round2(vatPercentage));
         } catch (NumberFormatException e) {
-            btwField.setValue("0.00");
+            btwField.setValue(0.00);
             Notification.show("Ongeldig BTW-percentage in configuratie.", 3000, Notification.Position.BOTTOM_START);
         }
     }
+
+    private double round2(double value) {
+        return Math.round(value * 100.0) / 100.0;
+    }
+
 
     private void saveExpense() {
         try {
@@ -175,9 +181,9 @@ public class ExpenseCrudView extends VerticalLayout {
                 Notification.show("Omschrijving is vereist!", 3000, Notification.Position.BOTTOM_START);
                 return;
             }
-            double price = Double.parseDouble(priceField.getValue());
-            double btw = Double.parseDouble(btwField.getValue());
-            double btwValue = Double.parseDouble(btwPr.getValue());
+            double price = priceField.getValue();
+            double btw = btwField.getValue();
+            double btwValue = btwPr.getValue();
             double cal = 1 + (btw/100);
             double btwPrice = price / cal;
             Expense expense = new Expense();
@@ -240,10 +246,10 @@ public class ExpenseCrudView extends VerticalLayout {
             dateField.setValue(expense.getDate());
             bonField.setValue(String.valueOf(expense.getInvNr()));
             descField.setValue(expense.getDescription());
-            priceField.setValue(formatNumber(expense.getPrice()));
-            btwField.setValue(formatNumber(expense.getBtwPercentage()));
-            btwPriceField.setValue(formatNumber(expense.getBtwPrice()));
-            btwPr.setValue(formatNumber(expense.getBtwValue()));
+            priceField.setValue(round2(expense.getPrice()));
+            btwField.setValue(round2(expense.getBtwPercentage()));
+            btwPriceField.setValue(round2(expense.getBtwPrice()));
+            btwPr.setValue(round2(expense.getBtwValue()));
         } else {
             clearForm();
         }
@@ -285,13 +291,15 @@ public class ExpenseCrudView extends VerticalLayout {
 
     private void calculateBtwPrice() {
         try {
-            // Get the price and VAT percentage
-            double price = Double.parseDouble(priceField.getValue());
-            double vatPercentage = Double.parseDouble(btwField.getValue());
-            double vatAmount = price / (1 + (vatPercentage/100));
-            double btw = (vatAmount * vatPercentage) / 100;
-            btwPriceField.setValue(formatNumber(vatAmount));
-            btwPr.setValue(formatNumber(btw));
+            if(priceField.getValue() != null ) {
+                // Get the price and VAT percentage
+                double price = priceField.getValue();
+                double vatPercentage = btwField.getValue();
+                double vatAmount = price / (1 + (vatPercentage / 100));
+                double btw = (vatAmount * vatPercentage) / 100;
+                btwPriceField.setValue(round2(vatAmount));
+                btwPr.setValue(round2(btw));
+            }
         } catch (NumberFormatException e) {
             //e.printStackTrace();
             btwPriceField.clear();

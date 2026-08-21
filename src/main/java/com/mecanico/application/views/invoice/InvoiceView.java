@@ -45,6 +45,7 @@ public class InvoiceView extends VerticalLayout implements BeforeEnterObserver {
     // Form fields
     private final DateTimePicker dateField = new DateTimePicker("Factuur datum");
     private final TextField invoiceNr = new TextField("Factuur nr");
+    private final ComboBox<String> paymentMethod = new ComboBox<>("Betaalwijze");
     private final ComboBox<Client> clientComboBox = new ComboBox<>("Klant");
     private final TextField plateNr = new TextField("Kenteken");
     private final TextField email = new TextField("Email");
@@ -74,8 +75,11 @@ public class InvoiceView extends VerticalLayout implements BeforeEnterObserver {
         this.invoiceValidator = invoiceValidator;
         this.dialogService = dialogService;
 
+        paymentMethod.setItems("Contant", "Overmaken", "Pin");
+        paymentMethod.setClearButtonVisible(true); // allows null value
+        paymentMethod.setPlaceholder("Selecteer...");
         setSizeFull();
-        invoiceGrid = new InvoiceGrid(referenceService.getReferences());
+        invoiceGrid = new InvoiceGrid(referenceService.getReferences(), this::setPrices);
 
         setupLayout();
         setupEventListeners();
@@ -91,12 +95,27 @@ public class InvoiceView extends VerticalLayout implements BeforeEnterObserver {
     private void setupEventListeners() {
         clientComboBox.addValueChangeListener(event -> {
             Client selectedClient = event.getValue();
+
             if (selectedClient != null) {
                 email.setValue(selectedClient.getEmail());
                 telNr.setValue(selectedClient.getPhoneNr());
+
+                invoiceService.findLatestInvoiceForClient(selectedClient)
+                        .ifPresent(invoice -> {
+                            if (invoice.getPlateNr() != null) {
+                                plateNr.setValue(invoice.getPlateNr());
+                            }
+
+                            if (invoice.getType() != null) {
+                                type.setValue(invoice.getType());
+                            }
+                        });
+
             } else {
                 email.clear();
                 telNr.clear();
+                plateNr.clear();
+                type.clear();
             }
         });
 
@@ -138,6 +157,8 @@ public class InvoiceView extends VerticalLayout implements BeforeEnterObserver {
         priceIncBtw.setValue(String.format(Locale.US, "%.2f", invoiceEntity.getPriceIncBtw()));
         workAmount.setValue(String.format(Locale.US, "%.2f", invoiceEntity.getWorkAmount()));
         btw.setValue(String.format(Locale.US, "%.2f", invoiceEntity.getBtwPercentage()));
+        paymentMethod.setValue(invoiceEntity.getPaymentType());
+        setPrices();
     }
 
     private FormLayout createGeneralInvoicePane() {
@@ -159,7 +180,11 @@ public class InvoiceView extends VerticalLayout implements BeforeEnterObserver {
         carInfoLayout.add(plateNr, type, km);
 
         invoiceNr.setEnabled(false);
-        invoiceForm.add(dateField, invoiceNr, clientLayout, carInfoLayout);
+//        invoiceForm.add(dateField, invoiceNr, clientLayout, carInfoLayout);
+        HorizontalLayout invoiceInfoLayout = new HorizontalLayout();
+        invoiceInfoLayout.add(invoiceNr, paymentMethod);
+
+        invoiceForm.add(dateField, invoiceInfoLayout, clientLayout, carInfoLayout);
 
         return invoiceForm;
     }
@@ -239,6 +264,7 @@ public class InvoiceView extends VerticalLayout implements BeforeEnterObserver {
         invoiceEntity.setWorkAmount(Double.parseDouble(workAmount.getValue()));
         invoiceEntity.setBtwPercentage(Double.parseDouble(btw.getValue()));
         invoiceEntity.setBtwPrice(Double.parseDouble(btwAmount.getValue()));
+        invoiceEntity.setPaymentType(paymentMethod.getValue());
     }
 
     private void updateInvoiceReferences() {

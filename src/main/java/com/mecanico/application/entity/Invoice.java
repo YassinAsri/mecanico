@@ -26,6 +26,7 @@ import lombok.Data;
 public class Invoice {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ManyToOne
     private Client client;
@@ -39,6 +40,8 @@ public class Invoice {
     private double priceIncBtw;
     private double btwPercentage;
     private double btwPrice;
+    private String paymentType;
+
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, fetch = FetchType.EAGER,  orphanRemoval = true)
     private List<Reference> references = new ArrayList<>();
 }
