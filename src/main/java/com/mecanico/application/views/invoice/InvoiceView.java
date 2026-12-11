@@ -119,10 +119,27 @@ public class InvoiceView extends VerticalLayout implements BeforeEnterObserver {
             }
         });
 
+        plateNr.addKeyPressListener(com.vaadin.flow.component.Key.ENTER, event -> findLatestInvoiceByPlateNr());
+
         workAmount.addValueChangeListener(event -> setPrices());
         saveButton.addClickListener(e -> saveInvoice());
         invButton.addClickListener(e -> show());
         cancelButton.addClickListener(e -> cancel());
+    }
+
+    private void findLatestInvoiceByPlateNr() {
+        invoiceService.findLatestInvoiceForPlateNr(plateNr.getValue())
+                .ifPresentOrElse(invoice -> {
+                    if (invoice.getClient() != null) {
+                        clientComboBox.setValue(invoice.getClient());
+                        email.setValue(invoice.getClient().getEmail() != null ? invoice.getClient().getEmail() : "");
+                        telNr.setValue(invoice.getClient().getPhoneNr() != null ? invoice.getClient().getPhoneNr() : "");
+                    }
+
+                    plateNr.setValue(invoice.getPlateNr() != null ? invoice.getPlateNr() : plateNr.getValue());
+                    type.setValue(invoice.getType() != null ? invoice.getType() : "");
+                }, () -> Notification.show("Geen factuur gevonden voor dit kenteken", 3000,
+                        Notification.Position.BOTTOM_START));
     }
 
     @Override

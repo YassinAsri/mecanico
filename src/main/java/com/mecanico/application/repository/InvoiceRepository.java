@@ -23,5 +23,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long>, JpaSpec
     List<Invoice> getList(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
     Optional<Invoice> findTopByClientOrderByDateDesc(Client client);
+
+    Optional<Invoice> findTopByPlateNrIgnoreCaseOrderByDateDesc(String plateNr);
     
 }

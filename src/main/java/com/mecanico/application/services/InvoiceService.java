@@ -51,5 +51,12 @@ public class InvoiceService {
     public Optional<Invoice> findLatestInvoiceForClient(Client client) {
         return invoiceRepository.findTopByClientOrderByDateDesc(client);
     }
+
+    public Optional<Invoice> findLatestInvoiceForPlateNr(String plateNr) {
+        if (plateNr == null || plateNr.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        return invoiceRepository.findTopByPlateNrIgnoreCaseOrderByDateDesc(plateNr.trim());
+    }
     
 }
