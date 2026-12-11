@@ -17,6 +17,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -28,6 +29,7 @@ import java.text.NumberFormat;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -45,7 +47,7 @@ public class ExpenseCrudView extends VerticalLayout {
     private final Grid<Expense> grid = new Grid<>(Expense.class);
     private final DatePicker dateField = new DatePicker("Datum");
     private final TextField bonField = new TextField("Bon Nr");
-    private final TextField descField = new TextField("Omschrijving");
+    private final ComboBox<String> descField = new ComboBox<>("Omschrijving");
     private final NumberField priceField = new NumberField("Price inc BTW");
     private final NumberField btwField = new NumberField("BTW %");
     private final NumberField btwPriceField = new NumberField("Price exc BTW");
@@ -65,6 +67,9 @@ public class ExpenseCrudView extends VerticalLayout {
         dateField.setLocale(new java.util.Locale("nl", "NL"));
         bonField.setWidth("150px");
         descField.setWidth("400px");
+        descField.setClearButtonVisible(true);
+        descField.setAllowCustomValue(true);
+        descField.addCustomValueSetListener(event -> descField.setValue(event.getDetail()));
         numberFormat.setMinimumFractionDigits(2);
         numberFormat.setMaximumFractionDigits(2);
 
@@ -272,6 +277,12 @@ public class ExpenseCrudView extends VerticalLayout {
     private void updateGrid() {
         List<Expense> expenses = expenseService.findAll();
         grid.setItems(expenses);
+        descField.setItems(expenses.stream()
+                .map(Expense::getDescription)
+                .filter(description -> description != null && !description.trim().isEmpty())
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .collect(Collectors.toList()));
     }
 
     private void updateGridFilter() {
